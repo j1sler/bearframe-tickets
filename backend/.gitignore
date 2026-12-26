@@ -1,0 +1,13 @@
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+.vs/
+# Lab secrets live in %LOCALAPPDATA%\TicketWeave\lab. These are a second line of defence.
+*.pem
+*.key
+*.pfx
+*.pass
+*.hash
+.env

@@ -1,0 +1,29 @@
+{
+  "name": "ticketweave",
+  "private": true,
+  "version": "0.1.0-alpha.1",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --strictPort",
+    "build": "tsc && vite build",
+    "test": "node smoke.mjs",
+    "dev:api": "vite --host 127.0.0.1 --strictPort --mode api",
+    "build:api": "tsc && vite build --mode api --outDir dist-api",
+    "test:api": "node smoke-api.mjs",
+    "test:directory": "node smoke-directory.mjs",
+    "test:entra": "node smoke-entra.mjs",
+    "test:restore": "node smoke-restore.mjs",
+    "test:https": "node smoke-https.mjs --https && node smoke-api.mjs --https && node smoke-entra.mjs --https"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "prettier": "3.10.3"
+  }
+}

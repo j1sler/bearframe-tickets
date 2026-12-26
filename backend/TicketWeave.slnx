@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TicketWeave.Server/TicketWeave.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TicketWeave.UnitTests/TicketWeave.UnitTests.csproj" />
+    <Project Path="tests/TicketWeave.IntegrationTests/TicketWeave.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

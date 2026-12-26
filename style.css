@@ -1,0 +1,1826 @@
+/*
+ * The BearFrame look: dark, flat, one family of colors. Panels stand out by color only.
+ * Violet is the color of this app and nothing else: app icon, main button, a switch that is on. It never means a status.
+ * Green, orange and red belong to real good or bad news, always as a shape next to a word. The state and the priority of a
+ * ticket are neither. README.md has the whole list.
+ */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/schibsted-grotesk-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/schibsted-grotesk-700.woff2") format("woff2");
+}
+:root {
+  --ground: #0b1220;
+  --panel: #151f32;
+  /* Dividing lines. */
+  --line: #29344e;
+  /* The fill of a selected entry, a secondary button and an internal note. */
+  --fill: #29344e;
+  /* The outline of fields, buttons and switches, at least 3 to 1 on ground and panel. */
+  --edge: #5f6e8b;
+  --text: #f8fafc;
+  --dim: #94a3b8;
+  --accent: #a78bfa;
+  --healthy: #6cc644;
+  --warning: #ff8f0a;
+  --critical: #ff5a4f;
+  /* What is behind an icon. The cut-out part of the icon has this color. */
+  --bg: var(--ground);
+  --side: 240px;
+  --pad: 26px;
+  --gap: 20px;
+}
+
+/* ---- Base ---- */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--ground);
+  font:
+    400 16px/1.45 "Schibsted Grotesk",
+    system-ui,
+    sans-serif;
+  -webkit-text-size-adjust: 100%;
+  overflow-wrap: break-word;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2,
+b,
+strong {
+  font-weight: 700;
+}
+h1 {
+  font-size: 34px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+p {
+  color: var(--dim);
+  text-wrap: pretty;
+}
+small {
+  font-size: 14px;
+  color: var(--dim);
+}
+svg {
+  display: block;
+  flex: none;
+}
+.icon {
+  width: 20px;
+  height: 20px;
+}
+.app-icon {
+  display: block;
+  flex: none;
+}
+.mark {
+  width: 18px;
+  height: 18px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--fill);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+button:disabled {
+  opacity: 0.45;
+  text-decoration: none;
+  cursor: default;
+}
+.primary {
+  border-color: var(--accent);
+  color: var(--ground);
+  background: var(--accent);
+}
+.quiet {
+  border: 0;
+  color: var(--dim);
+  background: none;
+}
+.quiet:hover {
+  color: var(--text);
+}
+.icon-only {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.wide {
+  display: flex;
+  width: 100%;
+  margin-top: 18px;
+}
+:focus-visible,
+.search:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+main:focus,
+.search input:focus {
+  outline: none;
+}
+.line,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.plain {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Only seen when the answer takes unusually long. */
+.checking {
+  animation: appear 0s 0.8s both;
+}
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* ---- Sidebar ---- */
+aside {
+  --bg: var(--panel);
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 5;
+  width: var(--side);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px 14px;
+  overflow: hidden auto;
+  background: var(--panel);
+  scrollbar-width: thin;
+}
+.brand,
+.app,
+.lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand {
+  padding: 0 8px;
+}
+.brand-wordmark {
+  display: block;
+  min-width: 0;
+  height: 36px;
+  aspect-ratio: 569 / 104;
+}
+.brand-bear {
+  display: none;
+  width: 36px;
+  height: 36px;
+}
+:is(.brand-wordmark, .brand-bear) img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+.brand button {
+  margin: -4px -6px -4px auto;
+}
+.app {
+  margin-top: 26px;
+  padding: 0 12px;
+  font-weight: 700;
+}
+.app .app-icon,
+.apps .app-icon {
+  width: 26px;
+  height: 26px;
+}
+aside h3 {
+  margin: 20px 12px 6px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--dim);
+}
+:is(nav, .bottom) > button,
+.pair button {
+  display: flex;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 0;
+  color: var(--dim);
+  background: none;
+  font-weight: 400;
+}
+aside button:hover {
+  color: var(--text);
+  text-decoration: none;
+}
+/* Inside, because the next entry would cover a part of the ring. */
+aside button:focus-visible {
+  outline-offset: -2px;
+}
+aside button[aria-current] {
+  background: var(--fill);
+  color: var(--text);
+  font-weight: 700;
+}
+nav small {
+  margin-left: auto;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.bottom {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.pair button {
+  gap: 8px;
+  font-size: 14px;
+}
+.pair button + button {
+  padding-right: 0;
+}
+.pair .icon {
+  width: 18px;
+  height: 18px;
+}
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 14px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.profile small {
+  display: block;
+}
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--fill);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.avatar .icon {
+  width: 16px;
+  height: 16px;
+}
+.nobody {
+  border: 1px dashed var(--edge);
+  background: none;
+  color: var(--dim);
+}
+.profile .avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.apps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-inline: -8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.apps button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 7px 0;
+  border: 0;
+  color: var(--dim);
+  background: none;
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.version {
+  display: block;
+  padding-top: 8px;
+  text-align: center;
+}
+.apps button:hover {
+  --bg: var(--fill);
+  background: var(--fill);
+}
+.shade,
+dialog::backdrop {
+  background: var(--ground);
+  opacity: 0.75;
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+}
+.note-bar {
+  position: fixed;
+  inset: auto 16px 24px;
+  z-index: 6;
+  display: grid;
+  justify-content: center;
+  pointer-events: none;
+}
+.note-bar span {
+  padding: 12px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--fill);
+}
+aside .note-bar {
+  position: static;
+  pointer-events: auto;
+}
+aside .note-bar span {
+  margin-top: 12px;
+}
+
+/* ---- Page frame ---- */
+main {
+  margin-left: var(--side);
+  /* The content stays readable on very wide screens. */
+  padding: 24px max(36px, (100% - var(--side) - 1360px) / 2) 48px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  color: var(--dim);
+}
+.crumb,
+.demo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.crumb .icon {
+  width: 16px;
+  height: 16px;
+}
+.crumb b {
+  color: var(--text);
+  font-weight: 400;
+}
+.demo {
+  margin-left: auto;
+}
+.lockup {
+  gap: 10px;
+  color: var(--dim);
+  font-size: 21px;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.lockup .brand-wordmark {
+  height: 28px;
+}
+.mobile,
+.bar .lockup {
+  display: none;
+}
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  min-height: 46px;
+  margin: 22px 0 22px;
+}
+.count {
+  margin-left: 12px;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.back {
+  min-height: 32px;
+  margin-top: 20px;
+  padding: 0;
+  border: 0;
+  color: var(--dim);
+  background: none;
+  font-weight: 400;
+}
+.back:hover {
+  color: var(--text);
+}
+.below {
+  margin-top: 4px;
+}
+.hero {
+  margin: 10px 0 24px;
+}
+.hero .line {
+  gap: 8px 20px;
+}
+.hero h1 {
+  margin: 8px 0 6px;
+}
+
+/* ---- Panels and messages ---- */
+.panel {
+  --bg: var(--panel);
+  margin-bottom: var(--gap);
+  padding: var(--pad);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.panel > h2 {
+  margin-bottom: 12px;
+}
+.table > .empty {
+  border-top: 1px solid var(--line);
+}
+.empty {
+  padding: 40px 0 24px;
+  text-align: center;
+}
+.empty-ticket-bear {
+  display: block;
+  width: 48px;
+  height: 51px;
+  margin: 0 auto 10px;
+}
+.panel.empty {
+  padding-inline: var(--pad);
+}
+main ~ .empty,
+#root > .empty {
+  padding-top: 20vh;
+}
+.message {
+  --bg: var(--panel);
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 14px 0;
+  padding: 11px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.message > svg {
+  align-self: flex-start;
+  margin-top: calc((1lh - 18px) / 2);
+}
+.message > .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--dim);
+}
+.message > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.message > button {
+  min-height: 36px;
+  margin: -6px 0;
+  padding: 0 14px;
+}
+.message > .icon-only {
+  width: 36px;
+  margin-right: -8px;
+  padding: 0;
+}
+.message.error {
+  border-color: var(--critical);
+}
+.message.warning {
+  border-color: var(--warning);
+}
+:is(.panel, dialog) .message {
+  --bg: var(--ground);
+  background: var(--ground);
+}
+.remark {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 18px;
+}
+.remark > svg {
+  margin-top: 2px;
+}
+
+/* ---- The state of a ticket, access, connections: a shape and a word. Priority: white bars and a word. ---- */
+.badge {
+  display: inline-flex;
+  gap: 9px;
+  vertical-align: top;
+  color: var(--text);
+}
+.badge > svg {
+  /* Stays on the first line if the words need two. */
+  width: 18px;
+  height: 18px;
+  margin-top: calc((1lh - 18px) / 2);
+}
+.badge > .icon {
+  color: var(--dim);
+}
+.priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.priority i {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.priority i b {
+  width: 4px;
+  height: 5px;
+  background: var(--fill);
+}
+.priority i b:nth-child(2) {
+  height: 8px;
+}
+.priority i b:nth-child(3) {
+  height: 11px;
+}
+.priority i b:nth-child(4) {
+  height: 14px;
+}
+.priority .p3 b:nth-child(-n + 1),
+.priority .p2 b:nth-child(-n + 2),
+.priority .p1 b:nth-child(-n + 3),
+.priority .p0 b {
+  background: var(--text);
+}
+
+/* ---- Fields ---- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.search {
+  flex: 1 1 210px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 360px;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--ground);
+  color: var(--dim);
+}
+.search input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+::placeholder {
+  color: var(--dim);
+  opacity: 1;
+}
+::-webkit-search-cancel-button {
+  filter: grayscale(1) brightness(1.6);
+}
+kbd {
+  font: inherit;
+}
+.select {
+  position: relative;
+  display: block;
+  color: var(--text);
+}
+.select > .icon {
+  position: absolute;
+  top: 15px;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--dim);
+  pointer-events: none;
+}
+select {
+  appearance: none;
+  width: 100%;
+  height: 46px;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--ground);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.toolbar select {
+  field-sizing: content;
+  max-width: 230px;
+}
+select[data-set] {
+  border-color: var(--dim);
+  background: var(--fill);
+}
+option {
+  background: var(--panel);
+  color: var(--text);
+}
+.sort {
+  position: relative;
+  margin-left: auto;
+}
+.sort > .icon {
+  position: absolute;
+  top: 14px;
+  left: 13px;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  color: var(--dim);
+  pointer-events: none;
+}
+.sort select {
+  padding-left: 40px;
+}
+label {
+  display: block;
+  margin-top: 16px;
+  color: var(--dim);
+}
+label input,
+label .select,
+textarea {
+  margin-top: 6px;
+}
+label input,
+textarea {
+  display: block;
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--ground);
+}
+textarea {
+  height: auto;
+  min-height: 118px;
+  padding: 11px 14px;
+  resize: vertical;
+}
+/* Values from elsewhere cannot be changed here, but they are still there to be read. */
+:is(input, select):disabled {
+  border-color: var(--line);
+  color: var(--dim);
+  background: var(--panel);
+  opacity: 1;
+  cursor: default;
+}
+.pairs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+.pairs label {
+  text-transform: capitalize;
+}
+.under {
+  display: flex;
+  margin-top: 8px;
+}
+.under small {
+  margin-right: auto;
+}
+.under button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+/* ---- Tables ---- */
+.table {
+  container: table / inline-size;
+  /* The least width of a value in a card, which keeps the values in even lines. */
+  --card: 30%;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+th {
+  padding: 10px 16px 12px 0;
+  font-weight: 400;
+  color: var(--dim);
+}
+td {
+  height: 64px;
+  padding: 8px 16px 8px 0;
+  border-top: 1px solid var(--line);
+  color: var(--dim);
+  line-height: 1.3;
+}
+tbody tr {
+  position: relative;
+  cursor: pointer;
+}
+tbody tr:hover td {
+  color: var(--text);
+}
+tbody tr:has(button:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+td button {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+td button:focus-visible {
+  outline: none;
+}
+td small {
+  display: block;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+td .line {
+  color: var(--text);
+}
+:where(td, th):where(
+  :not([data-label="Subject"], [data-label="Name"], [data-label="Assignee"])
+) {
+  white-space: nowrap;
+}
+td[data-label="Subject"] {
+  width: 40%;
+}
+td[data-label="Assignee"] {
+  min-width: 112px;
+}
+td[data-label="Name"] {
+  overflow-wrap: anywhere;
+}
+/* The small arrow at the end says that the whole row can be clicked. */
+:is(th, td):last-child {
+  padding-right: 28px;
+}
+td:last-child::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4px);
+  right: 5px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--dim);
+  border-width: 1.75px 1.75px 0 0;
+  rotate: 45deg;
+}
+@container table (min-width: 781px) and (max-width: 960px) {
+  .table:not(.few) :is(th, td):not(:last-child) {
+    padding-right: 12px;
+  }
+}
+@container table (max-width: 960px) {
+  .table:not(.few) .avatar {
+    display: none;
+  }
+}
+/*
+ * Rows become cards where a table does not fit into its panel. The query counts in the wrapper's own font size, so the
+ * same rule comes later for a table with few columns.
+ */
+.table {
+  font-size: 16px;
+}
+.table.few {
+  font-size: 11.5px;
+}
+.table > * {
+  font-size: 16px;
+}
+@container table (max-width: 48.75em) {
+  table,
+  tbody {
+    display: block;
+  }
+  thead {
+    display: none;
+  }
+  tbody tr {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(170px, var(--card)), 1fr)
+    );
+    gap: 12px 20px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  td {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  td.lead {
+    grid-column: 1 / -1;
+    width: auto;
+    padding-right: 28px;
+  }
+  td[data-label="ID"] {
+    margin-bottom: -10px;
+    font-size: 14px;
+  }
+  td:not(.lead)::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 14px;
+    color: var(--dim);
+  }
+  td:last-child {
+    padding-right: 0;
+  }
+  td:last-child::after {
+    top: 24px;
+  }
+}
+/* The five values of a ticket still fit next to each other on a tablet. */
+@container table (min-width: 570px) and (max-width: 48.75em) {
+  .table:not(.few) tbody tr {
+    grid-template-columns: 1.25fr 1.1fr 1.3fr 0.9fr 0.9fr;
+    gap: 12px 14px;
+  }
+}
+/* On a phone, each value has its own line with its name in front. */
+@container table (max-width: 479px) {
+  tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  td[data-label="ID"] {
+    margin-bottom: -5px;
+  }
+  td:not(.lead) {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+  }
+  td:not(.lead)::before {
+    margin: 0;
+  }
+  /* A ticket has more values. Status and priority explain themselves, and short values share a line. */
+  .table:not(.few) tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .table:not(.few) td:not(.lead) {
+    display: flex;
+    gap: 8px;
+  }
+  .table:not(.few) td::before {
+    flex: none;
+  }
+  .table:not(.few) td[data-label="Assignee"] {
+    grid-column: 1 / -1;
+  }
+  .table:not(.few)
+    td:is([data-label="Status"], [data-label="Priority"])::before {
+    display: none;
+  }
+}
+
+@container table (max-width: 290px) {
+  .table:not(.few) td:is([data-label="Updated"], [data-label="Source"]) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Overview ---- */
+.metrics {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 0;
+  overflow: hidden;
+}
+.metrics button {
+  display: grid;
+  place-items: start;
+  place-content: start;
+  padding: 22px 16px 18px var(--pad);
+  border: 0;
+  border-left: 2px solid var(--line);
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.metrics button:first-child {
+  border-left: 0;
+}
+.metrics button:hover {
+  background: var(--fill);
+  text-decoration: none;
+}
+.metrics button:focus-visible {
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+.metrics .icon {
+  color: var(--dim);
+}
+.metrics b {
+  font-size: 36px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.activity {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 20px;
+  width: 100%;
+  min-height: 64px;
+  padding: 9px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+button.activity:hover {
+  text-decoration: none;
+}
+button.activity:hover small {
+  color: var(--text);
+}
+.activity > small:first-child {
+  font-size: 16px;
+}
+.activity div small {
+  display: block;
+  margin-top: 2px;
+}
+button.activity div {
+  font-weight: 700;
+}
+button.activity small {
+  font-weight: 400;
+}
+/* A reply can be very long. The ticket shows all of it. */
+button.activity div small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* ---- Ticket ---- */
+.detail {
+  display: grid;
+  grid-template: "about side" auto "talk side" 1fr / minmax(0, 1fr) 320px;
+  gap: 0 var(--gap);
+}
+.about {
+  grid-area: about;
+}
+.side {
+  grid-area: side;
+}
+.talk {
+  grid-area: talk;
+}
+.side p,
+.side small {
+  overflow-wrap: anywhere;
+}
+.side p + :is(p, small) {
+  display: block;
+  margin-top: 10px;
+}
+.side .wide + p {
+  margin-top: 12px;
+}
+.controls label:first-child {
+  margin-top: 0;
+}
+.controls .primary {
+  width: 100%;
+  margin-top: 22px;
+}
+.facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  line-height: 1.3;
+}
+.facts > div:first-child {
+  border-top: 0;
+}
+.facts dt {
+  color: var(--dim);
+}
+.facts dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+summary .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--dim);
+}
+[open] > summary .icon {
+  rotate: 90deg;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin: -8px -8px 0;
+}
+.tabs button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-color: transparent;
+  color: var(--dim);
+  background: none;
+  font-weight: 400;
+}
+.tabs button:hover {
+  color: var(--text);
+}
+.tabs button[aria-pressed="true"] {
+  border-color: var(--edge);
+  color: var(--text);
+  background: var(--fill);
+  font-weight: 700;
+}
+.talk textarea {
+  margin: 14px 0;
+}
+.talk h2 + textarea {
+  margin-top: 0;
+}
+.talk .row {
+  flex-wrap: nowrap;
+}
+.talk .row button {
+  flex: none;
+}
+/*
+ * Internal text looks different from a reply in several ways at once, none of them a status color: a lighter surface, a
+ * dashed line, a lock and a white label. While a note is written, its button is white too instead of violet.
+ */
+.note {
+  --bg: var(--fill);
+  background: var(--fill);
+  outline: 2px dashed var(--dim);
+  outline-offset: -2px;
+}
+.note :is(p, small),
+.note .tabs button {
+  color: #cbd5e1;
+}
+.note textarea {
+  border-color: var(--dim);
+}
+.note .tabs button[aria-pressed="true"],
+.note .primary,
+.tag {
+  border-color: var(--text);
+  color: var(--ground);
+  background: var(--text);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border-radius: 6px;
+}
+.tag .icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.25;
+}
+.event {
+  position: relative;
+  padding: 16px 0 16px 32px;
+  border-top: 1px solid var(--line);
+}
+.event > .icon {
+  position: absolute;
+  top: 17px;
+  left: 0;
+  color: var(--dim);
+}
+.event .row {
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+.event .row > small {
+  flex: none;
+}
+.event .row b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.event .plain {
+  margin-top: 4px;
+}
+.event.note {
+  margin: 0 -12px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 10px;
+}
+.event.note .plain {
+  margin-top: 8px;
+}
+.event.note b {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+/* What people wrote stands out from what was only recorded. */
+.recorded b {
+  font-weight: 400;
+  color: var(--dim);
+}
+.event.note + .event:not(.note) {
+  border-top: 0;
+}
+.event.note + .event.note {
+  margin-top: 10px;
+}
+h2 + .event.note {
+  margin-top: 6px;
+}
+
+/* ---- Integrations and directory ---- */
+.section {
+  margin: 0 0 16px;
+}
+.module {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 20px;
+}
+.module > .app-icon {
+  width: 48px;
+  height: 48px;
+}
+.module > .other {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--fill);
+  color: var(--dim);
+}
+.module > div:not(.actions) {
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+}
+.module p {
+  max-width: 76ch;
+  margin-top: 4px;
+}
+.module > .badge {
+  align-self: center;
+}
+.actions {
+  flex: 1 1 100%;
+  margin: 8px 0 0 68px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.switch {
+  align-self: center;
+  gap: 12px;
+  padding: 0;
+  color: var(--text);
+  font-weight: 400;
+}
+.switch i {
+  flex: none;
+  width: 46px;
+  height: 26px;
+  padding: 4px;
+  border: 2px solid var(--edge);
+  border-radius: 13px;
+}
+.switch i::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dim);
+}
+.switch[aria-checked="true"] i {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.switch[aria-checked="true"] i::before {
+  margin-left: auto;
+  background: var(--ground);
+}
+.row + p {
+  margin-top: 8px;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px 20px;
+  margin: 20px 0;
+}
+.figures b {
+  display: block;
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.panel > p + .primary {
+  margin-top: 18px;
+}
+
+/* ---- Dialog and sign-in ---- */
+dialog {
+  --bg: var(--panel);
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: var(--pad);
+  overflow: auto;
+  border: 0;
+  border-radius: 14px;
+  color: var(--text);
+  background: var(--panel);
+}
+dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin: -8px -12px 4px 0;
+}
+dialog p {
+  margin-top: 14px;
+}
+dialog header + p {
+  margin-top: 0;
+}
+dialog p b {
+  color: var(--text);
+}
+dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.signin {
+  width: min(420px, calc(100% - 32px));
+  margin: max(24px, 12vh) auto 24px;
+}
+.signin .lockup {
+  font-size: 24px;
+}
+.signin .brand-wordmark {
+  height: 32px;
+}
+.signin h1 {
+  margin: 26px 0 8px;
+  font-size: 26px;
+}
+.signin > small {
+  display: block;
+  margin-top: 18px;
+  text-align: center;
+}
+.signin > .under {
+  margin-top: 10px;
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  color: var(--dim);
+  font-size: 14px;
+}
+.or::before,
+.or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+
+/*
+ * ---- Smaller windows. A narrow sidebar with icons, and none on phones. A button opens the full one over the page. ----
+ */
+@media (max-width: 1320px) {
+  main {
+    padding-inline: 24px;
+  }
+  .detail {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+@media (max-width: 1180px) {
+  aside.visible {
+    width: min(300px, 86vw);
+  }
+  .mobile {
+    display: inline-flex;
+  }
+  .bar .mobile {
+    margin-left: -12px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  :root {
+    --side: 72px;
+  }
+  aside:not(.visible) {
+    padding-inline: 12px;
+    .mobile {
+      display: none;
+    }
+    :is(.app, .apps button, .bottom > button, .pair button, nav button) > span,
+    .profile div,
+    .version {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .brand,
+    .profile {
+      padding-inline: 6px;
+    }
+    .brand-wordmark {
+      display: none;
+    }
+    .brand-bear {
+      display: block;
+    }
+    .app {
+      padding: 0 11px;
+    }
+    h3 {
+      height: 1px;
+      margin: 12px;
+      overflow: hidden;
+      background: var(--line);
+      color: transparent;
+    }
+    :is(nav, .bottom) > button,
+    .pair button {
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+      min-height: 44px;
+      padding: 5px 0;
+    }
+    nav small {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.2;
+    }
+    .pair,
+    .apps {
+      grid-template-columns: 1fr;
+    }
+    .pair .icon {
+      width: 20px;
+      height: 20px;
+    }
+  }
+}
+@media (max-width: 1000px) {
+  .toolbar .search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+@media (max-width: 900px) {
+  :root {
+    --pad: 20px;
+  }
+  .detail {
+    grid-template: "about" "side" "talk" / minmax(0, 1fr);
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+  .controls label,
+  .controls .primary {
+    margin: 0;
+  }
+  .metrics {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .metrics button {
+    grid-column: span 2;
+  }
+  .metrics button:nth-child(n + 4) {
+    grid-column: span 3;
+    border-top: 2px solid var(--line);
+  }
+  .metrics button:nth-child(4) {
+    border-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --gap: 14px;
+    --side: 0px;
+  }
+  body:has(aside.visible) {
+    overflow: hidden;
+  }
+  aside {
+    display: none;
+  }
+  aside.visible {
+    display: flex;
+  }
+  main {
+    padding: 10px 16px 40px;
+  }
+  .bar {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+  .bar .lockup {
+    display: flex;
+  }
+  .crumb,
+  kbd {
+    display: none;
+  }
+  .demo {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 14px;
+  }
+  .demo .icon {
+    width: 18px;
+    height: 18px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  h2 {
+    font-size: 18px;
+  }
+  .title {
+    margin: 18px 0;
+  }
+  .title .line {
+    flex: 1 1 100%;
+  }
+  .title .line button {
+    flex: auto;
+    padding: 0 12px;
+  }
+  .below {
+    margin-top: 2px;
+  }
+  .hero {
+    margin-bottom: 18px;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .toolbar > :is(.search, button) {
+    grid-column: 1 / -1;
+  }
+  .toolbar select {
+    field-sizing: fixed;
+    max-width: none;
+  }
+  .toolbar > button {
+    order: 1;
+  }
+  .sort {
+    margin: 0;
+  }
+  /* Alone in its line, because an even number of filters comes before it. */
+  .sort:nth-child(even),
+  button + .sort:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .activity {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .activity > small:first-child {
+    font-size: 14px;
+  }
+  .activity > div {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .activity > :nth-child(3) {
+    justify-self: end;
+  }
+  .metrics button {
+    padding: 16px 16px 14px;
+  }
+  .metrics b {
+    font-size: 29px;
+  }
+  .note-bar {
+    bottom: 16px;
+  }
+}
+@media (max-width: 560px) {
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metrics button:nth-child(n) {
+    grid-column: auto;
+    border-top: 2px solid var(--line);
+    border-left: 0;
+  }
+  .metrics button:nth-child(-n + 2) {
+    border-top: 0;
+  }
+  .metrics button:nth-child(even) {
+    border-left: 2px solid var(--line);
+  }
+  .metrics button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .module {
+    gap: 10px 14px;
+  }
+  .actions {
+    margin-left: 0;
+  }
+  .actions button {
+    padding: 0 14px;
+  }
+  dialog footer button {
+    flex: auto;
+  }
+  .module > .app-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .module > div:not(.actions) {
+    flex-basis: calc(100% - 50px);
+  }
+  .module > :is(.badge, .switch) {
+    margin-left: 50px;
+  }
+  .message {
+    flex-wrap: wrap;
+  }
+  .message > span {
+    flex-basis: calc(100% - 90px);
+  }
+  .message > button:not(.icon-only) {
+    margin: 0 0 0 30px;
+  }
+  .event {
+    padding-left: 28px;
+  }
+}
+@media (max-width: 360px) {
+  .lockup {
+    font-size: 19px;
+  }
+  .pairs {
+    grid-template-columns: 1fr;
+  }
+  .tabs button {
+    padding: 0 8px;
+    font-size: 15px;
+  }
+  .module > .switch {
+    margin-left: 0;
+  }
+  .toolbar select {
+    padding: 0 30px 0 10px;
+  }
+  .toolbar .sort select {
+    padding-left: 40px;
+  }
+}
+
+/* ---- Preferences ---- */
+@media (prefers-contrast: more) {
+  :root {
+    --edge: #94a3b8;
+    --dim: #cbd5e1;
+  }
+}
+/* High contrast: only real good or bad news has a color. Everything else is an outline, because the theme picks the colors. */
+@media (forced-colors: active) {
+  :root {
+    --ground: Canvas;
+    --panel: Canvas;
+    --fill: Canvas;
+    --line: CanvasText;
+    --edge: CanvasText;
+    --text: CanvasText;
+    --dim: CanvasText;
+    --accent: Highlight;
+  }
+  aside,
+  .panel,
+  .avatar,
+  dialog {
+    outline: 1px solid CanvasText;
+  }
+  /* The browser puts its own ground behind every text, so these must not be dark on light. */
+  .primary,
+  .note .primary,
+  .note .tabs button[aria-pressed="true"],
+  .tag {
+    border-color: CanvasText;
+    color: CanvasText;
+    background: Canvas;
+  }
+  .primary {
+    border-width: 3px;
+  }
+  /* The menu button and the one that closes the menu. */
+  .mobile {
+    border: 1px solid;
+  }
+  button:disabled,
+  .note .primary:disabled {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+  }
+  :is(input, select):disabled {
+    color: GrayText;
+  }
+  aside button[aria-current],
+  .metrics button:hover {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  /* A border, because the outline shows the focus. */
+  .tabs button[aria-pressed="true"],
+  .note .tabs button[aria-pressed="true"] {
+    border: 3px solid Highlight;
+  }
+  .note {
+    outline: 3px dashed CanvasText;
+  }
+  .tag {
+    border: 1px solid;
+  }
+  select {
+    appearance: auto;
+    padding-right: 14px;
+  }
+  .select > .icon {
+    display: none;
+  }
+  /* The app icons keep their dark ground, because a part of them is white. */
+  .app-icon:not(.other) {
+    --bg: #151f32;
+    background: #151f32;
+    outline: 3px solid #151f32;
+    border-radius: 2px;
+    forced-color-adjust: none;
+  }
+  .priority i b {
+    border: 1px solid CanvasText;
+  }
+  .priority i b,
+  .switch i,
+  .switch i::before {
+    forced-color-adjust: none;
+  }
+  :focus-visible,
+  aside button:focus-visible,
+  .metrics button:focus-visible,
+  tbody tr:has(button:focus-visible) {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
+/* The system draws the arrow itself there, so the text may use its place. */
+@media (forced-colors: active) and (max-width: 360px) {
+  .toolbar select {
+    padding-right: 4px;
+  }
+}

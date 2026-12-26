@@ -1,0 +1,46 @@
+# Turns on the Microsoft sign-in, against a throwaway sign-in server with made-up people. For tests only, never with
+# a real Entra ID tenant. Used by smoke-entra.mjs.
+services:
+  server:
+    environment:
+      TicketWeave__Entra__TenantId: 11111111-1111-1111-1111-111111111111
+      TicketWeave__Entra__ClientId: 22222222-2222-2222-2222-222222222222
+      TicketWeave__Entra__OnPremisesDomain: S-1-5-21-1-2-3
+      TicketWeave__Entra__CloudOnlyPeople: "true"
+      TicketWeave__Entra__TestAuthority: http://signin.lab.example:7475/v2.0
+    secrets: [entra-client.secret]
+    networks: [identity]
+    depends_on:
+      signin: { condition: service_healthy }
+
+  signin:
+    image: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+    command: ["node", "/server.mjs"]
+    user: node
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TENANT: 11111111-1111-1111-1111-111111111111
+      CLIENT: 22222222-2222-2222-2222-222222222222
+      DOMAIN: S-1-5-21-1-2-3
+      RETURN_TO: ${TW_URL:?Only with smoke-entra.mjs}/signin-microsoft
+    secrets: [entra-client.secret]
+    volumes: ["./tests/identity/server.mjs:/server.mjs:ro"]
+    # The server reaches it through the internal network, by the name that the browser uses too. The browser needs the
+    # published port, and Docker publishes none from an internal network alone.
+    networks:
+      identity: { aliases: [signin.lab.example] }
+      edge: {}
+    ports: ["127.0.0.1:7475:7475"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:7475/v2.0/keys"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+networks:
+  identity: { internal: true }
+
+secrets:
+  entra-client.secret: { file: "${TW_LAB_DIR}/entra-client.secret" }

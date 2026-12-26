@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\..\src\TicketWeave.Server\TicketWeave.Server.csproj" />
+    <PackageReference Include="xunit.v3" />
+    <!-- xunit.v3 brings these along, and they report usage data to Microsoft by default. This keeps them out of the build. -->
+    <PackageReference Include="Microsoft.Testing.Extensions.Telemetry" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.ApplicationInsights" ExcludeAssets="all" PrivateAssets="all" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

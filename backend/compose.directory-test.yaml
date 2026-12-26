@@ -1,0 +1,47 @@
+# Adds the directory connector and a throwaway directory to compose.yaml. For tests only, never with a real
+# directory. Used by smoke-directory.mjs. The connector reaches the database and the test directory, nothing else.
+services:
+  migrate:
+    secrets: [db-directory.pass]
+
+  server:
+    environment:
+      # Without this, the server closes every list unread. It belongs to the connector: remove both together.
+      TicketWeave__DirectoryEnabled: "true"
+
+  dc1:
+    build: { context: tests/directory }
+    image: ticketweave-test-directory
+    hostname: dc1
+    secrets: [directory-admin.pass]
+    volumes: ["${TW_LAB_DIR:?Only with smoke-directory.mjs}/certificates:/certificates:ro"]
+    # The second name is not in the certificate.
+    networks: { directory: { aliases: [dc1.lab.example, wrong.lab.example] } }
+
+  connector:
+    image: ${TW_IMAGE:-ticketweave-server:lab}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["directory-sync"]
+    environment:
+      TicketWeave__LabDirectory: /run/secrets
+      TicketWeave__DbHost: db
+      TicketWeave__Directory__Host: ${TW_TEST_HOST:-dc1.lab.example}
+      TicketWeave__Directory__User: reader@lab.example
+      TicketWeave__Directory__RequesterGroup: CN=TicketWeave Users,CN=Users,DC=lab,DC=example
+      # Brackets on purpose: they mean something in a search and must not here.
+      TicketWeave__Directory__AgentGroup: ${TW_TEST_AGENTS:-CN=TicketWeave Agents (IT),CN=Users,DC=lab,DC=example}
+      TicketWeave__Directory__IntervalMinutes: "1"
+    secrets: [db-directory.pass, directory.pass, directory-ca.pem]
+    networks: [data, directory]
+
+networks:
+  directory: { internal: true }
+
+secrets:
+  db-directory.pass: { file: "${TW_LAB_DIR}/db-directory.pass" }
+  directory.pass: { file: "${TW_LAB_DIR}/directory.pass" }
+  directory-ca.pem: { file: "${TW_LAB_DIR}/directory-ca.pem" }
+  directory-admin.pass: { file: "${TW_LAB_DIR}/directory-admin.pass" }

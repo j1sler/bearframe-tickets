@@ -1,0 +1,8 @@
+# Lets BearFrame Monitor on this PC hand in events. "docker compose up" reads this file by itself. As soon as files are named
+# with -f or COMPOSE_FILE, it has to be named too, and that is on purpose: a setup that other computers can reach
+# has to be built from named files. Without this file, events are refused and no connection can be made.
+services:
+  server:
+    environment:
+      # True because of the 127.0.0.1 at the door in compose.yaml. Never set it anywhere else.
+      TicketWeave__EventsFromThisPc: "true"

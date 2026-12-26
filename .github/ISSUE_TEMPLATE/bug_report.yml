@@ -1,0 +1,56 @@
+name: Something does not work
+description: A fault, a step in the guide that failed, or something that was hard to understand.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Leave out passwords, real names, addresses and file paths with your name. If somebody could see a ticket, a note or a password that is not theirs, please [report it privately](https://github.com/j1sler/bearframe-tickets/security/advisories/new) instead.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: At the bottom of the menu and on the sign-in page.
+      placeholder: "0.1.0-alpha.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: way
+    attributes:
+      label: Which way did you use?
+      options:
+        - With the server (Docker)
+        - Demo without a server
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Windows, Docker Desktop or Node.js, and browser, with versions.
+      placeholder: "Windows 11, Docker Desktop 4.91, Edge"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: The exact message helps.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you send
+      options:
+        - label: I used made-up data, and this contains no passwords, real names or private paths.
+          required: true

@@ -1,0 +1,22 @@
+# Everything is left out unless it is listed here.
+*
+!LICENSE
+!backend/THIRD_PARTY_NOTICES.md
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.mjs
+!.env.api
+!index.html
+!mark.svg
+!style.css
+!*.ts
+!*.tsx
+!fonts
+!public
+!backend/global.json
+!backend/Directory.Build.props
+!backend/Directory.Packages.props
+!backend/src
+**/bin
+**/obj

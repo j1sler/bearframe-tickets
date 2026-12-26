@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The image that backend/Dockerfile builds with, so that no other SDK has to be installed.
+  SDK: mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+
+jobs:
+  page:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22.21.1
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run build:api
+
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # The tests start their own PostgreSQL in Docker. They reach it on 127.0.0.1, which needs the network of the runner.
+      - name: Tests
+        run: >-
+          docker run --rm --network host
+          -v /var/run/docker.sock:/var/run/docker.sock
+          -v "$GITHUB_WORKSPACE:/src" -w /src/backend
+          -e DOTNET_CLI_TELEMETRY_OPTOUT=1
+          "$SDK" dotnet test
+      - name: The image can be built
+        run: docker build -f backend/Dockerfile -t ticketweave-server:ci .

@@ -1,0 +1,16 @@
+# Turns HTTPS on, still for this PC only. Make a certificate first with lab\new-certificate.ps1, then add this file:
+#   docker compose -f compose.yaml -f compose.https.yaml up -d --wait
+services:
+  server:
+    environment:
+      TicketWeave__CertificatePath: /tls/server.crt
+      TicketWeave__CertificateKeyPath: /tls/server.key
+      # The CA that browsers trust. The server checks its own certificate against it. Without this file it does not start.
+      TicketWeave__CertificateAuthorityPath: /tls/ca.crt
+      TicketWeave__CertificatePollSeconds: ${TW_CERT_POLL:-30}
+      # The only name people may use. It has to be in the certificate.
+      TicketWeave__AllowedHosts: ${TW_HOST:-tickets.lab.test}
+      # With a certificate, the server does not need this exception any more.
+      TicketWeave__PublishedOnLoopbackOnly: "false"
+    # The folder and not the two files, because Docker would not notice when a file is replaced by a new one.
+    volumes: ["${TW_TLS_DIR:-${LOCALAPPDATA}/TicketWeave/tls}:/tls:ro"]
